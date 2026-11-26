@@ -1,0 +1,280 @@
+ANALYTIX AI – ANTIGRAVITY BUILD GUIDE
+
+1. Project Overview
+
+Project Name: Analytix AI
+
+Project Title: An Autonomous Data Analysis and Business Intelligence Platform.
+
+Build a web application that allows users to upload CSV datasets, ask questions in natural language, perform automated data analysis, validate analytical results, and generate interactive visualizations and meaningful insights.
+
+Core Workflow
+
+AI Plans → Python Computes → Validation Checks → Visualization Presents.
+
+2. Technology Stack
+
+Frontend
+
+- HTML
+- CSS
+- JavaScript or React
+
+Backend
+
+- Python
+- FastAPI
+
+AI Integration
+
+- Large Language Model API
+- Structured analysis plan generation
+- Natural language understanding
+
+Data Processing
+
+- Pandas
+- NumPy
+
+Visualization
+
+- Plotly
+
+Database
+
+- SQLite for initial implementation
+
+3. Main Features
+
+Module 1: CSV Upload
+
+- Allow users to upload CSV files.
+- Validate file format and size.
+- Display appropriate error messages.
+- Load valid datasets for analysis.
+
+Module 2: Dataset Profiling
+
+Automatically inspect:
+
+- Number of rows and columns.
+- Column names and data types.
+- Missing values.
+- Duplicate records.
+- Descriptive statistics.
+- Basic data quality information.
+
+Display a dataset overview.
+
+Module 3: Natural Language Query
+
+- Provide a chat-like interface.
+- Allow users to ask questions about uploaded datasets.
+- Understand questions such as:
+  - What is the average sales value?
+  - Which product has the highest sales?
+  - Show monthly sales trends.
+  - Find the top five customers.
+  - Compare sales across regions.
+
+Module 4: AI Analysis Planner
+
+- Send the user's question and relevant dataset metadata to the LLM.
+- Convert the question into a structured JSON analysis plan.
+- Identify required columns and operations.
+- Check whether the requested analysis is supported.
+
+Do not allow unrestricted AI-generated Python code execution.
+
+Module 5: Python Analysis Engine
+
+Use Pandas and NumPy to execute approved operations.
+
+Initially support:
+
+- Mean
+- Median
+- Mode
+- Sum
+- Minimum and maximum
+- Count
+- Filtering
+- Sorting
+- Grouping
+- Aggregation
+- Correlation
+
+Module 6: Independent Validation
+
+- Verify important calculations independently.
+- Check row counts and aggregation results.
+- Check filters and ranking consistency.
+- Detect invalid or non-finite results.
+- Display validation status.
+
+Do not label results as verified when validation fails.
+
+Module 7: Data Visualization
+
+Use Plotly to generate:
+
+- Bar charts
+- Line charts
+- Pie charts
+- Histograms
+- Scatter plots
+- Box plots
+
+Choose charts based on the type of analysis.
+
+Module 8: AI Insights and Reports
+
+- Generate explanations using actual computed results.
+- Summarize important findings.
+- Highlight trends and comparisons.
+- Avoid unsupported conclusions.
+- Allow users to generate analytical reports.
+
+4. Application Pages
+
+Create the following pages:
+
+1. Landing Page
+2. Login and Signup
+3. Main Dashboard
+4. Dataset Upload Page
+5. Dataset Overview Page
+6. AI Analysis Workspace
+7. Visualization and Results Page
+8. Analysis History Page
+9. Report Page
+10. Settings Page
+
+5. Backend Structure
+
+Organize backend code into separate modules:
+
+- upload.py
+- profiling.py
+- query_parser.py
+- planner.py
+- executor.py
+- validator.py
+- visualizer.py
+- report.py
+- history.py
+
+Use FastAPI routers and keep the code modular.
+
+6. Suggested API Endpoints
+
+- POST /upload
+- GET /dataset/{dataset_id}/preview
+- GET /dataset/{dataset_id}/profile
+- POST /dataset/{dataset_id}/query
+- GET /analysis/{analysis_id}
+- GET /analysis/{analysis_id}/validation
+- GET /analysis/{analysis_id}/report
+
+7. Important Development Rules
+
+1. Inspect the existing project files before writing or modifying code.
+2. Do not overwrite working code without understanding it.
+3. Build one module at a time.
+4. Use a clean and maintainable folder structure.
+5. Keep frontend and backend responsibilities separate.
+6. Use environment variables for API keys.
+7. Never expose API keys in frontend code.
+8. Validate user inputs and uploaded files.
+9. Handle errors properly.
+10. Test each module before proceeding.
+11. Do not use dummy results in actual analysis.
+12. Do not generate unsupported insights.
+13. Do not execute unrestricted AI-generated code.
+14. Update project documentation whenever major functionality changes.
+
+8. Development Phases
+
+Phase 1 – Foundation
+
+- Set up frontend and backend.
+- Configure FastAPI.
+- Create the initial application interface.
+- Establish frontend-backend communication.
+
+Phase 2 – Dataset Management
+
+- Implement CSV upload.
+- Add file validation.
+- Implement dataset profiling.
+- Display dataset overview.
+
+Phase 3 – AI Integration
+
+- Integrate the LLM API.
+- Implement natural language question processing.
+- Generate structured analysis plans.
+- Validate analysis plans.
+
+Phase 4 – Analysis Engine
+
+- Implement Pandas and NumPy operations.
+- Execute approved analysis plans.
+- Return structured results.
+
+Phase 5 – Result Validation
+
+- Implement independent calculation checks.
+- Detect inconsistencies.
+- Display validation status.
+
+Phase 6 – Visualization
+
+- Integrate Plotly.
+- Generate charts from validated results.
+- Display analytical insights.
+
+Phase 7 – Reports and Final Testing
+
+- Implement report generation.
+- Test all major workflows.
+- Fix bugs.
+- Improve UI and responsiveness.
+
+9. Expected Final Output
+
+The completed application should allow a user to:
+
+1. Upload a CSV dataset.
+2. View dataset information and quality.
+3. Ask questions in natural language.
+4. Receive an AI-generated analysis plan.
+5. Execute calculations using Python.
+6. Verify analytical results.
+7. View interactive charts.
+8. Read AI-generated insights.
+9. Generate and download reports.
+
+10. Instructions to Antigravity
+
+Act as a senior full-stack developer and AI engineering architect.
+
+First inspect the project directory and understand the existing implementation.
+
+Do not attempt to build the entire application in one step.
+
+Start with Phase 1. Explain the planned file structure, implement the foundation, and test it.
+
+After completing each phase:
+
+- List files created or modified.
+- Explain the functionality implemented.
+- Run appropriate tests.
+- Report errors and unresolved issues.
+- Wait for approval before moving to the next major phase.
+
+Prioritize correctness, modularity, security, reliability and maintainability over unnecessary features.
+
+The final application must follow the core principle:
+
+AI Plans → Python Computes → Validation Checks → Visualization Presents.

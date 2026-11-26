@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports — Analytix AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface-void': '#000000',
+        'surface': '#111111',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#D1D5DB',
+        'on-surface-muted': '#9CA3AF',
+        'surface-container': '#1C1B1B',
+        'surface-container-high': '#262626',
+        'outline': '#474646',
+        'outline-variant': '#313030',
+        'primary': '#3B82F6',
+        'on-primary': '#000000',
+        'primary-container': '#002E6A',
+        'on-primary-container': '#D8E2FF',
+        'secondary': '#60A5FA',
+        'on-secondary': '#001C39',
+        'secondary-container': '#00315D',
+        'on-secondary-container': '#D4E3FF',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'error': '#EF4444',
+        'on-error': '#410004',
+        'error-container': '#68000A',
+        'on-error-container': '#FFDAD7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-void text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] bg-surface-void text-on-surface flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile/Tablet Top Bar -->
+    <div class="lg:hidden sticky top-0 z-30 bg-surface border-b border-outline-variant px-md py-sm flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <svg class="w-7 h-7 text-primary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2"></rect>
+          <path d="M8 19L12.5 11L16.5 15.5L20 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="20" cy="9" r="2" fill="currentColor"></circle>
+        </svg>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Analytix AI</span>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;sidebar&#39;).classList.toggle(&#39;hidden&#39;)" aria-label="Toggle navigation" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col w-60 shrink-0 bg-surface border-r border-outline-variant min-h-[1024px] lg:sticky lg:top-0 z-20" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="px-lg py-md border-b border-outline-variant flex items-center gap-sm">
+        <svg class="w-7 h-7 text-primary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2"></rect>
+          <path d="M8 19L12.5 11L16.5 15.5L20 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="20" cy="9" r="2" fill="currentColor"></circle>
+        </svg>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Analytix AI</span>
+      </div>
+
+
+      <nav aria-label="Primary Navigation" class="flex-1 px-sm py-xs flex flex-col gap-xs">
+        <a href="../dashboard/MainDashboard.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface border border-transparent font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="../dataset-overview/DatasetOverview.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface border border-transparent font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">database</span>
+          <span data-design-text-token="label-lg">Datasets</span>
+        </a>
+        <a href="../ai-analysis/AIAnalysisWorkspace.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface border border-transparent font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-lg">AI Analysis</span>
+        </a>
+        <a href="../analysis-results/AnalysisResults.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface border border-transparent font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="label-lg">Visualizations</span>
+        </a>
+        <a href="../reports/Reports.html" aria-current="page" class="flex items-center gap-sm px-md py-sm rounded bg-primary-container text-on-primary-container border border-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">description</span>
+          <span data-design-text-token="label-lg">Reports</span>
+        </a>
+        <a href="../history/History.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface border border-transparent font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span>
+          <span data-design-text-token="label-lg">History</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface border border-transparent font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg">Settings</span>
+        </a>
+      </nav>
+
+      <div class="p-md border-t border-outline-variant flex items-center gap-sm">
+        <div class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center font-label text-label-sm text-secondary shrink-0">ER</div>
+        <div class="min-w-0">
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Elena Rostova</p>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted truncate">Lead Data Analyst</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-10 bg-surface-void border-b border-outline-variant px-lg py-md flex flex-wrap items-center justify-between gap-md">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Executive Intelligence Reports</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Compiled findings, validated metrics, and export-ready executive summaries.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-sm">
+          <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm px-md py-sm rounded bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">download</span>
+            <span data-design-text-token="label-lg">Download Report</span>
+          </button>
+          <button type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">picture_as_pdf</span>
+            <span data-design-text-token="label-lg">Export as PDF</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-lg lg:p-xl max-w-6xl w-full mx-auto flex flex-col gap-xl">
+        <!-- Report Header & Dataset Metadata -->
+        <section aria-label="Report metadata" class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+          <div class="flex flex-wrap items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary uppercase tracking-wider">Automated BI Report • REP-2026-Q3</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Q3 2026 Global Revenue &amp; Regional Performance Brief</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Generated Nov 26, 2026 by Analytix AI • Author: Elena Rostova</p>
+            </div>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container border border-success font-label text-label-sm">
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-sm">All Metrics Validated</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-md pt-md border-t border-outline-variant">
+            <div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Source Dataset</p>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface mt-xs">Q3_Global_Sales_2026.csv</p>
+            </div>
+            <div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Records Analyzed</p>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums mt-xs">48,210 rows</p>
+            </div>
+            <div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Time Period</p>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface mt-xs">Jul 01 – Sep 30, 2026</p>
+            </div>
+            <div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Export Formats</p>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary mt-xs">PDF, Markdown, CSV</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Key Findings & Statistics -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-lg items-start">
+          <section aria-label="Key findings" class="lg:col-span-2 bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+            <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Key Findings</h3>
+            <div class="flex flex-col gap-md">
+              <div class="bg-surface-container rounded p-md flex flex-col gap-xs">
+                <h4 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">1. Enterprise AI Suite drives 52.0% of total Q3 revenue</h4>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Enterprise AI Suite generated $46.19M across 19,400 orders, outperforming Data Pipeline Pro by 2.1x in average contract value.</p>
+              </div>
+              <div class="bg-surface-container rounded p-md flex flex-col gap-xs">
+                <h4 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">2. September closed 18.4% above July baseline</h4>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Monthly sales accelerated from $26.8M in July to $29.1M in August and $32.9M in September, led by North America enterprise renewals.</p>
+              </div>
+              <div class="bg-surface-container rounded p-md flex flex-col gap-xs">
+                <h4 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">3. Top 5 enterprise accounts represent 14.8% of revenue</h4>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Apex Cloud Systems, Vanguard Health, Kuroda Robotics, Nordic Freight, and Helios Energy contributed $13.15M combined.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Report Statistics & Chart -->
+          <section aria-label="Report statistics and trend chart" class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+            <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Monthly Revenue Trend</h3>
+            <div class="bg-surface-void border border-outline-variant rounded p-md">
+              <svg viewBox="0 0 300 160" class="w-full h-auto" role="img" aria-label="Monthly Revenue Trend Line Chart">
+                <line x1="30" y1="25" x2="280" y2="25" stroke="#313030" stroke-dasharray="3 3"></line>
+                <line x1="30" y1="75" x2="280" y2="75" stroke="#313030" stroke-dasharray="3 3"></line>
+                <line x1="30" y1="125" x2="280" y2="125" stroke="#474646"></line>
+                <polyline fill="none" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="55,95 155,68 255,32"></polyline>
+                <circle cx="55" cy="95" r="5" fill="#60A5FA"></circle>
+                <circle cx="155" cy="68" r="5" fill="#60A5FA"></circle>
+                <circle cx="255" cy="32" r="5" fill="#3B82F6"></circle>
+                <text x="55" y="145" text-anchor="middle" fill="#9CA3AF" font-size="11" font-family="Instrument Sans">Jul ($26.8M)</text>
+                <text x="155" y="145" text-anchor="middle" fill="#9CA3AF" font-size="11" font-family="Instrument Sans">Aug ($29.1M)</text>
+                <text x="255" y="145" text-anchor="middle" fill="#D1D5DB" font-size="11" font-family="Instrument Sans">Sep ($32.9M)</text>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-sm pt-sm border-t border-outline-variant">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Average Order Value</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">$1,842.50</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">QoQ Growth</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-success tabular-nums">+14.2%</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

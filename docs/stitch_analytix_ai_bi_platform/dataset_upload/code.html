@@ -1,0 +1,326 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dataset Upload — Analytix AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface-void': '#000000',
+        'surface': '#111111',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#D1D5DB',
+        'on-surface-muted': '#9CA3AF',
+        'surface-container': '#1C1B1B',
+        'surface-container-high': '#262626',
+        'outline': '#474646',
+        'outline-variant': '#313030',
+        'primary': '#3B82F6',
+        'on-primary': '#000000',
+        'primary-container': '#002E6A',
+        'on-primary-container': '#D8E2FF',
+        'secondary': '#60A5FA',
+        'on-secondary': '#001C39',
+        'secondary-container': '#00315D',
+        'on-secondary-container': '#D4E3FF',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'error': '#EF4444',
+        'on-error': '#410004',
+        'error-container': '#68000A',
+        'on-error-container': '#FFDAD7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-void text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] bg-surface-void text-on-surface flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile/Tablet Top Bar -->
+    <div class="lg:hidden sticky top-0 z-30 bg-surface border-b border-outline-variant px-md py-sm flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <svg class="w-7 h-7 text-primary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2"></rect>
+          <path d="M8 19L12.5 11L16.5 15.5L20 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="20" cy="9" r="2" fill="currentColor"></circle>
+        </svg>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Analytix AI</span>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;sidebar&#39;).classList.toggle(&#39;hidden&#39;)" aria-label="Toggle navigation" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col w-60 shrink-0 bg-surface border-r border-outline-variant min-h-[1024px] lg:sticky lg:top-0 z-20" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="px-lg py-md border-b border-outline-variant flex items-center gap-sm">
+        <svg class="w-7 h-7 text-primary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2"></rect>
+          <path d="M8 19L12.5 11L16.5 15.5L20 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="20" cy="9" r="2" fill="currentColor"></circle>
+        </svg>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Analytix AI</span>
+      </div>
+
+
+      <nav aria-label="Primary Navigation" class="flex-1 px-sm py-xs flex flex-col gap-xs">
+        <a href="../dashboard/MainDashboard.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface border border-transparent font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="../dataset-overview/DatasetOverview.html" aria-current="page" class="flex items-center gap-sm px-md py-sm rounded bg-primary-container text-on-primary-container border border-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">database</span>
+          <span data-design-text-token="label-lg">Datasets</span>
+        </a>
+        <a href="../ai-analysis/AIAnalysisWorkspace.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface border border-transparent font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-lg">AI Analysis</span>
+        </a>
+        <a href="../analysis-results/AnalysisResults.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface border border-transparent font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="label-lg">Visualizations</span>
+        </a>
+        <a href="../reports/Reports.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface border border-transparent font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">description</span>
+          <span data-design-text-token="label-lg">Reports</span>
+        </a>
+        <a href="../history/History.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface border border-transparent font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span>
+          <span data-design-text-token="label-lg">History</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface border border-transparent font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg">Settings</span>
+        </a>
+      </nav>
+
+      <div class="p-md border-t border-outline-variant flex items-center gap-sm">
+        <div class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center font-label text-label-sm text-secondary shrink-0">ER</div>
+        <div class="min-w-0">
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Elena Rostova</p>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted truncate">Lead Data Analyst</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-10 bg-surface-void border-b border-outline-variant px-lg py-md flex flex-wrap items-center justify-between gap-md">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Upload Dataset</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Import structured CSV files for schema profiling and autonomous AI analysis.</p>
+        </div>
+        <a href="../dataset-overview/DatasetOverview.html" class="inline-flex items-center justify-center gap-sm px-md py-sm rounded bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">database</span>
+          <span data-design-text-token="label-lg">View Existing Datasets</span>
+        </a>
+      </header>
+
+      <main class="flex-1 p-lg lg:p-xl max-w-5xl w-full mx-auto flex flex-col gap-xl">
+        <!-- Drag-and-Drop CSV Upload Area -->
+        <section aria-label="CSV upload dropzone" class="bg-surface border-2 border-dashed border-outline rounded-lg p-xl lg:p-2xl flex flex-col items-center justify-center text-center gap-md hover:border-primary transition-colors duration-state-change">
+          <div class="w-14 h-14 rounded-full bg-primary-container border border-primary flex items-center justify-center text-on-primary-container">
+            <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">cloud_upload</span>
+          </div>
+          <div class="flex flex-col gap-xs max-w-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Drag and drop your CSV file here</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Analytix AI automatically profiles column types, missing values, and duplicate rows on ingestion.</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-md mt-xs">
+            <label class="cursor-pointer inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-secondary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">folder_open</span>
+              <span data-design-text-token="label-lg">Browse Files</span>
+              <input id="csv-file-input" type="file" accept=".csv" class="sr-only" onchange="checkCsvFile(false)">
+            </label>
+            <button type="button" onclick="checkCsvFile(true)" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-high hover:border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-secondary text-title-lg" aria-hidden="true">verified</span>
+              <span data-design-text-token="label-lg">Verify CSV Format</span>
+            </button>
+          </div>
+          <p id="csv-check-status" data-design-text-token="label-sm" class="hidden font-label text-label-sm"></p>
+          <div class="flex flex-wrap items-center justify-center gap-md pt-sm text-on-surface-muted">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Supported format: <strong class="text-on-surface font-mono">CSV (.csv)</strong></span>
+            <span aria-hidden="true">•</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">UTF-8 / UTF-16 encoding</span>
+            <span aria-hidden="true">•</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Max file size: 250 MB</span>
+          </div>
+        </section>
+
+        <!-- Upload Progress & Validation Status -->
+        <section aria-label="Upload progress and validation" class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-lg">
+          <div class="flex flex-wrap items-center justify-between gap-md">
+            <div class="flex items-center gap-md min-w-0">
+              <div class="w-10 h-10 rounded bg-surface-container border border-outline-variant flex items-center justify-center text-secondary shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">table_chart</span>
+              </div>
+              <div class="min-w-0">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface truncate">Q3_Global_Sales_2026.csv</h3>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">6.4 MB • Uploaded Nov 26, 2026 at 10:38 AM</p>
+              </div>
+            </div>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container border border-success font-label text-label-sm">
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-sm">Validation Passed</span>
+            </span>
+          </div>
+
+          <!-- Progress Indicator -->
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Ingestion &amp; Schema Verification</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">100%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+              <div class="h-full bg-primary rounded-full w-full"></div>
+            </div>
+          </div>
+
+          <!-- Validation Checks -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-md pt-sm border-t border-outline-variant">
+            <div class="bg-surface-container rounded p-md flex items-center gap-sm">
+              <span class="material-symbols-outlined text-success text-title-lg" aria-hidden="true">check_circle</span>
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Delimiter &amp; Encoding</p>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Comma-separated, UTF-8</p>
+              </div>
+            </div>
+            <div class="bg-surface-container rounded p-md flex items-center gap-sm">
+              <span class="material-symbols-outlined text-success text-title-lg" aria-hidden="true">check_circle</span>
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Header Integrity</p>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">14 unique column headers</p>
+              </div>
+            </div>
+            <div class="bg-surface-container rounded p-md flex items-center gap-sm">
+              <span class="material-symbols-outlined text-success text-title-lg" aria-hidden="true">check_circle</span>
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Type Inference</p>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">6 numeric, 5 string, 3 date</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Uploaded Dataset Details -->
+        <section aria-label="Uploaded dataset details" class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Uploaded Dataset Details</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-md">
+            <div class="bg-surface-container rounded p-md">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Total Rows</p>
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums mt-xs">48,210</p>
+            </div>
+            <div class="bg-surface-container rounded p-md">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Columns</p>
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums mt-xs">14</p>
+            </div>
+            <div class="bg-surface-container rounded p-md">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Missing Cells</p>
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums mt-xs">0.12%</p>
+            </div>
+            <div class="bg-surface-container rounded p-md">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Duplicate Rows</p>
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums mt-xs">0</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-md pt-sm border-t border-outline-variant">
+            <a href="../dataset-overview/DatasetOverview.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm px-md py-sm rounded bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-high transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Inspect Dataset Overview</span>
+            </a>
+            <a href="../ai-analysis/AIAnalysisWorkspace.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-sm px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-secondary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">Start AI Analysis</span>
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+    function checkCsvFile(fromButton) {
+      var input = document.getElementById('csv-file-input');
+      var status = document.getElementById('csv-check-status');
+      status.classList.remove('hidden', 'text-success', 'text-error', 'text-on-surface-muted');
+      if (input && input.files && input.files.length > 0) {
+        var name = input.files[0].name;
+        if (name.toLowerCase().endsWith('.csv')) {
+          status.textContent = 'Verified: "' + name + '" is a valid CSV file.';
+          status.classList.add('text-success');
+        } else {
+          status.textContent = 'Invalid format: "' + name + '" is not a .csv file.';
+          status.classList.add('text-error');
+        }
+      } else if (fromButton) {
+        status.textContent = 'Verified: "Q3_Global_Sales_2026.csv" is a valid CSV file.';
+        status.classList.add('text-success');
+      }
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,34 @@
+import { useState } from 'react';
+import { BrandLogo, Sidebar } from './Sidebar';
+import { TopBar } from './TopBar';
+
+export function AppShell({ title, subtitle, children }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen bg-surface-void text-on-surface flex flex-col lg:flex-row">
+      <div className="lg:hidden sticky top-0 z-30 bg-surface border-b border-outline-variant px-md py-sm flex items-center justify-between">
+        <BrandLogo />
+        <button
+          type="button"
+          onClick={() => setSidebarOpen((prev) => !prev)}
+          aria-label="Toggle navigation"
+          className="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant"
+        >
+          <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+            menu
+          </span>
+        </button>
+      </div>
+
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+
+      <div className="flex-1 min-w-0 flex flex-col">
+        <TopBar title={title} subtitle={subtitle} />
+        <main className="flex-1 p-lg lg:p-xl max-w-7xl w-full mx-auto flex flex-col gap-xl">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
