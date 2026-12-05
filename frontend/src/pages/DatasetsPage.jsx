@@ -229,6 +229,13 @@ export function DatasetsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-sm">
+          {selectedDatasetId && (
+            <Link to={`/analysis/${selectedDatasetId}`}>
+              <Button variant="primary" icon="auto_awesome">
+                Analyze with AI
+              </Button>
+            </Link>
+          )}
           {!confirmDelete ? (
             <Button
               variant="secondary"

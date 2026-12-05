@@ -94,3 +94,56 @@ export function deleteDataset(datasetId) {
     method: 'DELETE',
   });
 }
+
+export function getSuggestedQuestions(datasetId) {
+  return apiRequest(`/api/dataset/${encodeURIComponent(datasetId)}/suggestions`);
+}
+
+export function submitDatasetQuery(datasetId, question, conversationId = null) {
+  const payload = { question };
+  if (conversationId) {
+    payload.conversation_id = conversationId;
+  }
+  return apiRequest(`/api/dataset/${encodeURIComponent(datasetId)}/query`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function listDatasetAnalyses(datasetId) {
+  return apiRequest(`/api/dataset/${encodeURIComponent(datasetId)}/analyses`);
+}
+
+export function listDatasetConversations(datasetId) {
+  return apiRequest(`/api/dataset/${encodeURIComponent(datasetId)}/conversations`);
+}
+
+export function listConversationAnalyses(conversationId) {
+  return apiRequest(`/api/conversation/${encodeURIComponent(conversationId)}/analyses`);
+}
+
+export function deleteConversation(conversationId) {
+  return apiRequest(`/api/conversation/${encodeURIComponent(conversationId)}`, {
+    method: 'DELETE',
+  });
+}
+
+export function getAnalysis(analysisId) {
+  return apiRequest(`/api/analysis/${encodeURIComponent(analysisId)}`);
+}
+
+export function executeAnalysis(analysisId) {
+  return apiRequest(`/api/analysis/${encodeURIComponent(analysisId)}/execute`, {
+    method: 'POST',
+  });
+}
+
+export function getAnalysisValidation(analysisId) {
+  return apiRequest(`/api/analysis/${encodeURIComponent(analysisId)}/validation`);
+}
+
+export function validateAnalysis(analysisId) {
+  return apiRequest(`/api/analysis/${encodeURIComponent(analysisId)}/validate`, {
+    method: 'POST',
+  });
+}

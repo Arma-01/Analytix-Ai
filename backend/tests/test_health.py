@@ -44,7 +44,10 @@ def test_api_status_endpoint(tmp_path: Path, monkeypatch) -> None:
     assert response.status_code == 200
     payload = response.json()
     assert payload["status"] == "ok"
-    assert payload["phase"] == "Phase 2 - Dataset Management"
+    assert payload["phase"] == "Phase 5 - Result Validation"
     assert payload["modules"]["foundation"] == "ready"
     assert payload["modules"]["dataset_management"] == "ready"
+    assert payload["modules"]["ai_planner"] == "ready"
+    assert payload["modules"]["analysis_engine"] == "ready"
+    assert payload["modules"]["validation"] == "ready"
     assert "secret-test-key-should-never-leak" not in response.text

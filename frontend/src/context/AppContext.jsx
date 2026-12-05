@@ -69,8 +69,10 @@ export function AppProvider({ children }) {
     []
   );
 
-  const refreshStatus = useCallback(async () => {
-    setLoadingStatus(true);
+  const refreshStatus = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoadingStatus(true);
+    }
     setStatusError(null);
     try {
       const data = await fetchStatus();
@@ -80,7 +82,9 @@ export function AppProvider({ children }) {
       setBackendStatus(null);
       setStatusError(error.message || 'Backend connection failed.');
     } finally {
-      setLoadingStatus(false);
+      if (!silent) {
+        setLoadingStatus(false);
+      }
     }
   }, [refreshDatasets]);
 

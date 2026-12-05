@@ -6,7 +6,7 @@ export function TopBar({ title, subtitle }) {
   const { backendStatus, loadingStatus, statusError, activeDataset } = useApp();
 
   return (
-    <header className="sticky top-0 z-10 bg-surface-void border-b border-outline-variant px-lg py-md flex flex-wrap items-center justify-between gap-md">
+    <header className="shrink-0 z-10 bg-surface-void border-b border-outline-variant px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div className="min-w-0">
         <h1 className="font-headline text-headline-lg text-on-surface">{title}</h1>
         {subtitle && <p className="font-body text-body-md text-on-surface-muted">{subtitle}</p>}

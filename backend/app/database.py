@@ -53,9 +53,19 @@ def init_db(db_path: Path | None = None) -> None:
                 created_at TEXT NOT NULL DEFAULT (datetime('now'))
             );
 
+            CREATE TABLE IF NOT EXISTS conversations (
+                id TEXT PRIMARY KEY,
+                dataset_id TEXT NOT NULL,
+                title TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+                FOREIGN KEY (dataset_id) REFERENCES datasets(id) ON DELETE CASCADE
+            );
+
             CREATE TABLE IF NOT EXISTS analyses (
                 id TEXT PRIMARY KEY,
                 dataset_id TEXT NOT NULL,
+                conversation_id TEXT,
                 question TEXT NOT NULL,
                 plan_json TEXT,
                 result_json TEXT,
@@ -64,7 +74,8 @@ def init_db(db_path: Path | None = None) -> None:
                 chart_json TEXT,
                 insight_text TEXT,
                 created_at TEXT NOT NULL DEFAULT (datetime('now')),
-                FOREIGN KEY (dataset_id) REFERENCES datasets(id) ON DELETE CASCADE
+                FOREIGN KEY (dataset_id) REFERENCES datasets(id) ON DELETE CASCADE,
+                FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
             );
 
             CREATE TABLE IF NOT EXISTS reports (
@@ -78,6 +89,14 @@ def init_db(db_path: Path | None = None) -> None:
             );
             """
         )
+
+        # Lightweight schema migration for existing SQLite databases created before conversations
+        existing_cols = {
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(analyses)").fetchall()
+        }
+        if "conversation_id" not in existing_cols:
+            conn.execute("ALTER TABLE analyses ADD COLUMN conversation_id TEXT")
 
 
 def get_database_summary(db_path: Path | None = None) -> Dict[str, object]:

@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
+import { AnalysisPage } from './pages/AnalysisPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DatasetsPage } from './pages/DatasetsPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
@@ -14,17 +15,8 @@ export function App() {
           <Route path="/datasets" element={<DatasetsPage />} />
           <Route path="/datasets/:datasetId" element={<DatasetsPage />} />
           <Route path="/upload" element={<UploadPage />} />
-          <Route
-            path="/analysis"
-            element={
-              <PlaceholderPage
-                title="AI Analysis Workspace"
-                subtitle="Ask natural-language questions and inspect Gemini's structured analysis plan."
-                phase="Phases 3–4"
-                description="Natural language query parsing, Gemini structured JSON planning, and allow-listed Pandas/NumPy execution will be implemented in Phases 3 and 4."
-              />
-            }
-          />
+          <Route path="/analysis" element={<AnalysisPage />} />
+          <Route path="/analysis/:datasetId" element={<AnalysisPage />} />
           <Route
             path="/results"
             element={

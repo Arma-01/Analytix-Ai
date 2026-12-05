@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     environment: str = "development"
 
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     database_path: str = str(BACKEND_ROOT / "data" / "analytix.db")
     upload_dir: str = str(BACKEND_ROOT / "data" / "uploads")

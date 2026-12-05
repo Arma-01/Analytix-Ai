@@ -125,7 +125,7 @@ def _detect_delimiter(sample_text: str) -> str:
     return best_delim
 
 
-def _validate_and_clean_headers(raw_columns: List[Any]) -> List[str]:
+def validate_and_clean_headers(raw_columns: List[Any]) -> List[str]:
     """Validate CSV headers and ensure clean, unique column names."""
     if not raw_columns:
         raise CsvValidationError("The CSV file has no columns.")
@@ -153,6 +153,9 @@ def _validate_and_clean_headers(raw_columns: List[Any]) -> List[str]:
         )
 
     return cleaned
+
+
+_validate_and_clean_headers = validate_and_clean_headers
 
 
 def parse_and_validate_csv(
@@ -213,7 +216,7 @@ def parse_and_validate_csv(
     return df, encoding, delimiter, validation_checks
 
 
-def _to_json_safe(value: Any) -> Any:
+def to_json_safe(value: Any) -> Any:
     """Convert pandas/numpy scalars and non-finite floats to JSON-safe Python values."""
     if value is None:
         return None
@@ -238,6 +241,9 @@ def _to_json_safe(value: Any) -> Any:
     return str(value)
 
 
+_to_json_safe = to_json_safe
+
+
 def _looks_like_datetime_series(series: pd.Series) -> bool:
     """Check whether a non-numeric string series predominantly represents dates/timestamps."""
     non_null = series.dropna()
@@ -246,7 +252,9 @@ def _looks_like_datetime_series(series: pd.Series) -> bool:
 
     sample = non_null.astype(str).str.strip().head(50)
     # Reject pure numbers or single-token words that aren't dates
-    date_pattern = re.compile(r"^\d{4}[-/]\d{1,2}[-/]\d{1,2}|^\d{1,2}[-/]\d{1,2}[-/]\d{2,4}")
+    date_pattern = re.compile(
+        r"^\d{4}[-/]\d{1,2}(?:[-/]\d{1,2})?$|^\d{4}[-/]\d{1,2}[-/]\d{1,2}|^\d{1,2}[-/]\d{1,2}[-/]\d{2,4}"
+    )
     if not sample.apply(lambda v: bool(date_pattern.match(v))).mean() >= 0.8:
         return False
 

@@ -24,7 +24,7 @@ from app.services.profiling import (
 router = APIRouter(tags=["Datasets"])
 
 
-def _get_dataset_row_or_404(dataset_id: str) -> Dict[str, Any]:
+def get_dataset_row_or_404(dataset_id: str) -> Dict[str, Any]:
     """Fetch a dataset record from SQLite or raise 404."""
     with get_db() as conn:
         row = conn.execute(
@@ -43,6 +43,9 @@ def _get_dataset_row_or_404(dataset_id: str) -> Dict[str, Any]:
             detail=f"Dataset '{dataset_id}' was not found.",
         )
     return dict(row)
+
+
+_get_dataset_row_or_404 = get_dataset_row_or_404
 
 
 def _row_to_summary(row: Dict[str, Any]) -> DatasetSummary:

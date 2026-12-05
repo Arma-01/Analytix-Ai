@@ -46,10 +46,10 @@ export function Sidebar({ isOpen, onClose }) {
       <aside
         aria-label="Sidebar Navigation"
         className={`${
-          isOpen ? 'fixed inset-y-0 left-0 flex' : 'hidden'
-        } lg:flex lg:flex-col w-60 shrink-0 bg-surface border-r border-outline-variant lg:min-h-screen lg:sticky lg:top-0 z-30`}
+          isOpen ? 'fixed inset-y-0 left-0 flex h-full' : 'hidden'
+        } lg:flex lg:flex-col lg:h-full w-60 shrink-0 bg-surface border-r border-outline-variant z-30 overflow-hidden`}
       >
-        <div className="px-lg py-md border-b border-outline-variant flex items-center justify-between">
+        <div className="shrink-0 px-lg py-md border-b border-outline-variant flex items-center justify-between">
           <BrandLogo />
           <button
             type="button"
@@ -63,7 +63,7 @@ export function Sidebar({ isOpen, onClose }) {
           </button>
         </div>
 
-        <nav aria-label="Primary Navigation" className="flex-1 px-sm py-md flex flex-col gap-xs overflow-y-auto">
+        <nav aria-label="Primary Navigation" className="flex-1 min-h-0 px-sm py-md flex flex-col gap-xs overflow-y-auto">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
@@ -86,7 +86,7 @@ export function Sidebar({ isOpen, onClose }) {
           ))}
         </nav>
 
-        <div className="p-md border-t border-outline-variant flex items-center justify-between gap-sm">
+        <div className="shrink-0 p-md border-t border-outline-variant flex items-center justify-between gap-sm">
           <div className="min-w-0">
             <p className="font-title text-title-md text-on-surface truncate">Analytix Core</p>
             <p className="font-mono text-mono-sm text-on-surface-muted truncate">
