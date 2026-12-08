@@ -6,6 +6,7 @@ import {
   getSuggestedQuestions,
   listConversationAnalyses,
   listDatasetConversations,
+  renameConversation,
   submitDatasetQuery,
 } from '../api/client';
 import { AnalysisChart } from '../components/charts/AnalysisChart';
@@ -74,6 +75,7 @@ export function AnalysisPage() {
     setActiveDataset,
     backendStatus,
     refreshStatus,
+    preferences,
   } = useApp();
 
   const selectedDatasetId = routeDatasetId || activeDataset?.id || datasets[0]?.id || null;
@@ -92,9 +94,21 @@ export function AnalysisPage() {
   const [errorMessage, setErrorMessage] = useState(null);
 
   const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
+  const [desktopHistoryOpen, setDesktopHistoryOpen] = useState(() => {
+    try {
+      const saved = localStorage.getItem('analytix_chat_history_open');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
   const [conversationToDelete, setConversationToDelete] = useState(null);
   const [deletingConversation, setDeletingConversation] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
+  const [renamingId, setRenamingId] = useState(null);
+  const [renameSource, setRenameSource] = useState(null);
+  const [renameDraft, setRenameDraft] = useState('');
+  const [savingRename, setSavingRename] = useState(false);
 
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const chatScrollRef = useRef(null);
@@ -188,6 +202,9 @@ export function AnalysisPage() {
     setErrorMessage(null);
     setConversationToDelete(null);
     setDeleteError(null);
+    setRenamingId(null);
+    setRenameSource(null);
+    setRenameDraft('');
     try {
       const [suggestionsData, conversationsData] = await Promise.all([
         getSuggestedQuestions(datasetId),
@@ -233,22 +250,83 @@ export function AnalysisPage() {
   const handleSelectConversation = async (conversationId) => {
     setMobileHistoryOpen(false);
     if (conversationId === activeConversationId) return;
+    setRenamingId(null);
+    setRenameSource(null);
+    setRenameDraft('');
     setActiveConversationId(conversationId);
     await loadConversationMessages(conversationId);
   };
 
   const handleNewChat = () => {
     setMobileHistoryOpen(false);
+    setRenamingId(null);
+    setRenameSource(null);
+    setRenameDraft('');
     setActiveConversationId(null);
     setAnalyses([]);
     setErrorMessage(null);
     setShowScrollToBottom(false);
   };
 
+  const toggleDesktopHistory = useCallback(() => {
+    setDesktopHistoryOpen((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('analytix_chat_history_open', String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
   const handleRequestDeleteConversation = (event, conversation) => {
     event.stopPropagation();
     setDeleteError(null);
     setConversationToDelete(conversation);
+  };
+
+  const handleStartRename = (event, conversation, source = 'list') => {
+    event.stopPropagation();
+    if (savingRename) return;
+    setErrorMessage(null);
+    setRenamingId(conversation.id);
+    setRenameSource(source);
+    setRenameDraft(conversation.title || '');
+  };
+
+  const handleCancelRename = () => {
+    if (savingRename) return;
+    setRenamingId(null);
+    setRenameSource(null);
+    setRenameDraft('');
+  };
+
+  const handleConfirmRename = async (event, conversationId) => {
+    event.preventDefault();
+    if (savingRename) return;
+    const trimmed = renameDraft.trim();
+    const existing = conversations.find((c) => c.id === conversationId);
+    if (!trimmed || (existing && trimmed === existing.title)) {
+      handleCancelRename();
+      return;
+    }
+
+    setSavingRename(true);
+    setErrorMessage(null);
+    try {
+      const updated = await renameConversation(conversationId, trimmed);
+      setConversations((prev) =>
+        prev.map((c) => (c.id === conversationId ? { ...c, title: updated.title } : c))
+      );
+      setRenamingId(null);
+      setRenameSource(null);
+      setRenameDraft('');
+    } catch (err) {
+      setErrorMessage(err.message || 'Failed to rename conversation.');
+    } finally {
+      setSavingRename(false);
+    }
   };
 
   const handleCancelDelete = () => {
@@ -362,25 +440,40 @@ export function AnalysisPage() {
     }
   };
 
-  const renderConversationHistoryContent = () => (
+  const renderConversationHistoryContent = ({ showDesktopClose = false } = {}) => (
     <>
-      <div className="shrink-0 px-md py-sm border-b border-outline-variant flex items-center justify-between gap-sm">
+      <div className="shrink-0 px-md py-sm border-b border-outline-variant flex items-center justify-between gap-xs">
         <div className="flex items-center gap-xs min-w-0">
           <span className="material-symbols-outlined text-secondary text-title-lg" aria-hidden="true">
             forum
           </span>
           <h2 className="font-title text-title-md text-on-surface truncate">Chat History</h2>
         </div>
-        <button
-          type="button"
-          onClick={handleNewChat}
-          className="inline-flex items-center gap-xs px-sm py-xs rounded bg-primary-container text-on-primary-container border border-primary font-label text-label-sm hover:bg-primary hover:text-on-primary transition-colors duration-state-change shrink-0"
-        >
-          <span className="material-symbols-outlined text-label-lg" aria-hidden="true">
-            add
-          </span>
-          <span>New Chat</span>
-        </button>
+        <div className="flex items-center gap-xs shrink-0">
+          <button
+            type="button"
+            onClick={handleNewChat}
+            className="inline-flex items-center gap-xs px-sm py-xs rounded bg-primary-container text-on-primary-container border border-primary font-label text-label-sm hover:bg-primary hover:text-on-primary transition-colors duration-state-change shrink-0"
+          >
+            <span className="material-symbols-outlined text-label-lg" aria-hidden="true">
+              add
+            </span>
+            <span>New Chat</span>
+          </button>
+          {showDesktopClose && (
+            <button
+              type="button"
+              onClick={toggleDesktopHistory}
+              aria-label="Hide chat history"
+              title="Hide chat history"
+              className="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+            >
+              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                left_panel_close
+              </span>
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto p-xs flex flex-col gap-xs">
@@ -395,6 +488,8 @@ export function AnalysisPage() {
         ) : (
           conversations.map((conv) => {
             const isActive = conv.id === activeConversationId;
+            const isRenamingHere = renamingId === conv.id && renameSource === 'list';
+
             return (
               <div
                 key={conv.id}
@@ -404,36 +499,103 @@ export function AnalysisPage() {
                     : 'bg-transparent text-on-surface-variant border-transparent hover:bg-surface-container hover:text-on-surface'
                 }`}
               >
-                <button
-                  type="button"
-                  onClick={() => handleSelectConversation(conv.id)}
-                  className="flex-1 min-w-0 text-left px-sm py-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
-                >
-                  <p className="font-label text-label-lg truncate">{conv.title}</p>
-                  <p
-                    className={`font-mono text-mono-sm truncate mt-0.5 ${
-                      isActive ? 'text-on-primary-container/75' : 'text-on-surface-muted'
-                    }`}
+                {isRenamingHere ? (
+                  <form
+                    onSubmit={(e) => handleConfirmRename(e, conv.id)}
+                    onClick={(e) => e.stopPropagation()}
+                    className="flex-1 min-w-0 flex items-center gap-xs px-xs py-xs"
                   >
-                    {conv.message_count} {conv.message_count === 1 ? 'query' : 'queries'}
-                  </p>
-                </button>
+                    <input
+                      type="text"
+                      autoFocus
+                      value={renameDraft}
+                      maxLength={120}
+                      disabled={savingRename}
+                      onChange={(e) => setRenameDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          e.preventDefault();
+                          handleCancelRename();
+                        }
+                      }}
+                      aria-label="Rename conversation title"
+                      className="flex-1 min-w-0 bg-surface-void text-on-surface border border-primary rounded px-sm py-xs font-label text-label-sm focus:outline-none focus:ring-1 focus:ring-secondary disabled:opacity-60"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingRename || !renameDraft.trim()}
+                      aria-label="Save conversation title"
+                      title="Save"
+                      className="shrink-0 w-7 h-7 rounded flex items-center justify-center text-success hover:bg-success-container/50 disabled:opacity-50"
+                    >
+                      <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                        check
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingRename}
+                      onClick={handleCancelRename}
+                      aria-label="Cancel rename"
+                      title="Cancel"
+                      className="shrink-0 w-7 h-7 rounded flex items-center justify-center text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high disabled:opacity-50"
+                    >
+                      <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                        close
+                      </span>
+                    </button>
+                  </form>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectConversation(conv.id)}
+                      className="flex-1 min-w-0 text-left px-sm py-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                    >
+                      <p className="font-label text-label-lg truncate">{conv.title}</p>
+                      <p
+                        className={`font-mono text-mono-sm truncate mt-0.5 ${
+                          isActive ? 'text-on-primary-container/75' : 'text-on-surface-muted'
+                        }`}
+                      >
+                        {conv.message_count} {conv.message_count === 1 ? 'query' : 'queries'}
+                      </p>
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={(e) => handleRequestDeleteConversation(e, conv)}
-                  aria-label={`Delete conversation ${conv.title}`}
-                  title="Delete conversation"
-                  className={`shrink-0 mr-xs w-7 h-7 rounded flex items-center justify-center transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 focus-visible:opacity-100 ${
-                    isActive
-                      ? 'text-on-primary-container/80 hover:text-on-error-container hover:bg-error-container/70'
-                      : 'text-on-surface-muted hover:text-error hover:bg-error-container/40'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                    delete
-                  </span>
-                </button>
+                    <div className="shrink-0 mr-xs flex items-center gap-0.5">
+                      <button
+                        type="button"
+                        onClick={(e) => handleStartRename(e, conv, 'list')}
+                        aria-label={`Rename conversation ${conv.title}`}
+                        title="Rename conversation"
+                        className={`w-7 h-7 rounded flex items-center justify-center transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 focus-visible:opacity-100 ${
+                          isActive
+                            ? 'text-on-primary-container/80 hover:text-on-primary-container hover:bg-primary/25'
+                            : 'text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high'
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                          edit
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => handleRequestDeleteConversation(e, conv)}
+                        aria-label={`Delete conversation ${conv.title}`}
+                        title="Delete conversation"
+                        className={`w-7 h-7 rounded flex items-center justify-center transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 focus-visible:opacity-100 ${
+                          isActive
+                            ? 'text-on-primary-container/80 hover:text-on-error-container hover:bg-error-container/70'
+                            : 'text-on-surface-muted hover:text-error hover:bg-error-container/40'
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                          delete
+                        </span>
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
             );
           })
@@ -445,7 +607,7 @@ export function AnalysisPage() {
   if (loadingDatasets && datasets.length === 0) {
     return (
       <AppShell
-        title="AI Analysis Workspace"
+        title="AI Workspace"
         subtitle="Ask natural-language questions, inspect Gemini's plan, and compute deterministic Python results."
       >
         <Card className="flex items-center gap-sm">
@@ -461,7 +623,7 @@ export function AnalysisPage() {
   if (datasets.length === 0) {
     return (
       <AppShell
-        title="AI Analysis Workspace"
+        title="AI Workspace"
         subtitle="Ask natural-language questions, inspect Gemini's plan, and compute deterministic Python results."
       >
         <Card className="max-w-3xl flex flex-col gap-md">
@@ -489,11 +651,13 @@ export function AnalysisPage() {
   }
 
   const geminiReady = Boolean(backendStatus?.gemini_configured);
+  const activeConversation =
+    conversations.find((c) => c.id === activeConversationId) || null;
 
   return (
     <AppShell
       fullHeight
-      title="AI Analysis Workspace"
+      title="AI Workspace"
       subtitle="Ask natural-language questions, validate Gemini's plan, and run deterministic Pandas & NumPy computations."
     >
       {/* Dataset Context & Planner Status Bar */}
@@ -536,30 +700,6 @@ export function AnalysisPage() {
         </div>
       </Card>
 
-      {/* Mobile Chat History Bar */}
-      <div className="lg:hidden shrink-0 flex items-center justify-between gap-sm bg-surface border border-outline-variant rounded-md px-md py-sm">
-        <button
-          type="button"
-          onClick={() => setMobileHistoryOpen(true)}
-          className="inline-flex items-center gap-xs font-label text-label-lg text-on-surface hover:text-secondary transition-colors duration-state-change"
-        >
-          <span className="material-symbols-outlined text-title-lg text-secondary" aria-hidden="true">
-            forum
-          </span>
-          <span>Chat History ({conversations.length})</span>
-        </button>
-        <button
-          type="button"
-          onClick={handleNewChat}
-          className="inline-flex items-center gap-xs px-sm py-xs rounded bg-primary-container text-on-primary-container border border-primary font-label text-label-sm"
-        >
-          <span className="material-symbols-outlined text-label-lg" aria-hidden="true">
-            add
-          </span>
-          <span>New Chat</span>
-        </button>
-      </div>
-
       {/* Mobile Chat History Drawer */}
       {mobileHistoryOpen && (
         <div className="lg:hidden fixed inset-0 z-40 flex">
@@ -592,16 +732,160 @@ export function AnalysisPage() {
 
       {/* Split Chat History + Conversational Workspace */}
       <div className="flex-1 min-h-0 flex gap-md">
-        {/* Desktop Chat History Rail */}
-        <aside
-          aria-label="Chat history"
-          className="hidden lg:flex lg:flex-col w-64 shrink-0 bg-surface border border-outline-variant rounded-md overflow-hidden min-h-0"
-        >
-          {renderConversationHistoryContent()}
-        </aside>
+        {/* Desktop Toggleable Chat History Side Panel */}
+        {desktopHistoryOpen && (
+          <aside
+            aria-label="Chat history"
+            className="hidden lg:flex lg:flex-col w-64 shrink-0 bg-surface border border-outline-variant rounded-md overflow-hidden min-h-0"
+          >
+            {renderConversationHistoryContent({ showDesktopClose: true })}
+          </aside>
+        )}
 
         {/* Main Chat Area */}
         <div className="flex-1 min-w-0 min-h-0 flex flex-col gap-md">
+          {/* Chat Section Header Bar (Toggle History + Active Conversation + Delete) */}
+          <div className="shrink-0 bg-surface border border-outline-variant rounded-md px-md py-sm flex items-center justify-between gap-sm">
+            <div className="flex items-center gap-sm min-w-0">
+              {/* Desktop Chat History Panel Toggle */}
+              <button
+                type="button"
+                onClick={toggleDesktopHistory}
+                aria-label={desktopHistoryOpen ? 'Hide chat history' : 'Open chat history'}
+                title={desktopHistoryOpen ? 'Hide chat history' : 'Open chat history'}
+                className="hidden lg:inline-flex items-center gap-xs px-sm py-xs rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+              >
+                <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                  {desktopHistoryOpen ? 'left_panel_close' : 'left_panel_open'}
+                </span>
+                {!desktopHistoryOpen && (
+                  <span className="font-label text-label-sm">
+                    History ({conversations.length})
+                  </span>
+                )}
+              </button>
+
+              {/* Mobile Chat History Drawer Toggle */}
+              <button
+                type="button"
+                onClick={() => setMobileHistoryOpen(true)}
+                aria-label="Open chat history"
+                className="lg:hidden inline-flex items-center gap-xs px-sm py-xs rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change shrink-0"
+              >
+                <span className="material-symbols-outlined text-title-lg text-secondary" aria-hidden="true">
+                  left_panel_open
+                </span>
+                <span className="font-label text-label-sm">({conversations.length})</span>
+              </button>
+
+              <div className="min-w-0 flex items-center gap-sm flex-1">
+                {activeConversation && renamingId === activeConversation.id && renameSource === 'header' ? (
+                  <form
+                    onSubmit={(e) => handleConfirmRename(e, activeConversation.id)}
+                    className="flex items-center gap-xs flex-1 min-w-0 max-w-md"
+                  >
+                    <input
+                      type="text"
+                      autoFocus
+                      value={renameDraft}
+                      maxLength={120}
+                      disabled={savingRename}
+                      onChange={(e) => setRenameDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          e.preventDefault();
+                          handleCancelRename();
+                        }
+                      }}
+                      aria-label="Rename current conversation title"
+                      className="flex-1 min-w-0 bg-surface-void text-on-surface border border-primary rounded px-sm py-xs font-title text-title-md focus:outline-none focus:ring-1 focus:ring-secondary disabled:opacity-60"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingRename || !renameDraft.trim()}
+                      aria-label="Save conversation title"
+                      title="Save"
+                      className="shrink-0 w-7 h-7 rounded flex items-center justify-center text-success hover:bg-success-container/50 disabled:opacity-50"
+                    >
+                      <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                        check
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingRename}
+                      onClick={handleCancelRename}
+                      aria-label="Cancel rename"
+                      title="Cancel"
+                      className="shrink-0 w-7 h-7 rounded flex items-center justify-center text-on-surface-muted hover:text-on-surface hover:bg-surface-container disabled:opacity-50"
+                    >
+                      <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                        close
+                      </span>
+                    </button>
+                  </form>
+                ) : (
+                  <>
+                    <h2 className="font-title text-title-md text-on-surface truncate">
+                      {activeConversation ? activeConversation.title : 'New Chat'}
+                    </h2>
+                    {activeConversation && (
+                      <span className="hidden sm:inline-flex shrink-0 px-sm py-0.5 rounded-full bg-surface-container border border-outline-variant font-mono text-mono-sm text-on-surface-muted">
+                        {activeConversation.message_count}{' '}
+                        {activeConversation.message_count === 1 ? 'query' : 'queries'}
+                      </span>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-xs shrink-0">
+              {(!desktopHistoryOpen || activeConversation) && (
+                <button
+                  type="button"
+                  onClick={handleNewChat}
+                  className="inline-flex items-center gap-xs px-sm py-xs rounded bg-primary-container text-on-primary-container border border-primary font-label text-label-sm hover:bg-primary hover:text-on-primary transition-colors duration-state-change"
+                >
+                  <span className="material-symbols-outlined text-label-lg" aria-hidden="true">
+                    add
+                  </span>
+                  <span className="hidden sm:inline">New Chat</span>
+                </button>
+              )}
+
+              {activeConversation && !(renamingId === activeConversation.id && renameSource === 'header') && (
+                <button
+                  type="button"
+                  onClick={(e) => handleStartRename(e, activeConversation, 'header')}
+                  aria-label="Rename current conversation"
+                  title="Rename conversation"
+                  className="inline-flex items-center gap-xs px-sm py-xs rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-primary font-label text-label-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                >
+                  <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                    edit
+                  </span>
+                  <span className="hidden sm:inline">Rename</span>
+                </button>
+              )}
+
+              {activeConversation && (
+                <button
+                  type="button"
+                  onClick={(e) => handleRequestDeleteConversation(e, activeConversation)}
+                  aria-label="Delete current conversation"
+                  title="Delete conversation"
+                  className="inline-flex items-center gap-xs px-sm py-xs rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:text-error hover:border-error hover:bg-error-container/30 font-label text-label-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error"
+                >
+                  <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                    delete
+                  </span>
+                  <span className="hidden sm:inline">Delete</span>
+                </button>
+              )}
+            </div>
+          </div>
+
           {/* Scrollable Chat Messages Container + Floating Scroll-to-Bottom Arrow */}
           <div className="relative flex-1 min-h-0 flex flex-col">
             <div
@@ -724,6 +1008,28 @@ export function AnalysisPage() {
                             <span className="px-sm py-xs rounded-full bg-surface-container border border-outline-variant font-mono text-mono-sm text-on-surface-muted">
                               {item.planner_source}
                             </span>
+                            {item.status === 'executed' && (
+                              <>
+                                <Link
+                                  to={`/results/${item.analysis_id}`}
+                                  className="inline-flex items-center gap-xs px-sm py-xs rounded bg-surface-container border border-outline-variant text-secondary hover:border-primary hover:text-on-surface font-label text-label-sm transition-colors duration-state-change"
+                                >
+                                  <span className="material-symbols-outlined text-label-lg" aria-hidden="true">
+                                    open_in_new
+                                  </span>
+                                  <span>Visualizations</span>
+                                </Link>
+                                <Link
+                                  to={`/reports/analysis/${item.analysis_id}`}
+                                  className="inline-flex items-center gap-xs px-sm py-xs rounded bg-primary-container border border-primary/50 text-on-primary-container hover:border-primary font-label text-label-sm transition-colors duration-state-change"
+                                >
+                                  <span className="material-symbols-outlined text-label-lg" aria-hidden="true">
+                                    description
+                                  </span>
+                                  <span>Report</span>
+                                </Link>
+                              </>
+                            )}
                           </div>
                         </div>
 
@@ -820,8 +1126,14 @@ export function AnalysisPage() {
                               </div>
                             )}
 
-                            {/* Computed Chart Generated from Actual Data */}
-                            {item.chart && <AnalysisChart chart={item.chart} />}
+                            {/* Computed Plotly Chart Generated from Validated Data */}
+                            {item.chart && (
+                              <AnalysisChart
+                                chart={item.chart}
+                                analysisId={item.analysis_id}
+                                height={320}
+                              />
+                            )}
 
                             {/* Computed Result Table */}
                             {result.rows.length > 0 && result.result_type !== 'scalar' && (
@@ -883,7 +1195,10 @@ export function AnalysisPage() {
                         )}
 
                         {/* Collapsible Plan & Validation Inspector */}
-                        <details className="bg-surface-container border border-outline-variant rounded p-md">
+                        <details
+                          open={preferences?.showPlanByDefault || undefined}
+                          className="bg-surface-container border border-outline-variant rounded p-md"
+                        >
                           <summary className="cursor-pointer font-label text-label-sm text-secondary">
                             Inspect AI Analysis Plan, Validation Checks &amp; Raw JSON
                           </summary>

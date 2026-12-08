@@ -6,8 +6,8 @@ export function AppShell({ title, subtitle, fullHeight = false, children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="h-screen h-dvh overflow-hidden bg-surface-void text-on-surface flex flex-col lg:flex-row">
-      <div className="lg:hidden shrink-0 z-30 bg-surface border-b border-outline-variant px-md py-sm flex items-center justify-between">
+    <div className="h-screen h-dvh overflow-hidden bg-surface-void text-on-surface flex flex-col lg:flex-row print-reset">
+      <div className="lg:hidden shrink-0 z-30 bg-surface border-b border-outline-variant px-md py-sm flex items-center justify-between no-print">
         <BrandLogo />
         <button
           type="button"
@@ -23,15 +23,15 @@ export function AppShell({ title, subtitle, fullHeight = false, children }) {
 
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex-1 min-w-0 min-h-0 flex flex-col">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col print-reset">
         <TopBar title={title} subtitle={subtitle} />
         {fullHeight ? (
-          <main className="flex-1 min-h-0 p-md lg:p-lg max-w-7xl w-full mx-auto flex flex-col gap-md overflow-hidden">
+          <main className="flex-1 min-h-0 p-md lg:p-lg max-w-7xl w-full mx-auto flex flex-col gap-md overflow-hidden print-reset">
             {children}
           </main>
         ) : (
-          <div className="flex-1 min-h-0 overflow-y-auto">
-            <main className="p-lg lg:p-xl max-w-7xl w-full mx-auto flex flex-col gap-xl">
+          <div className="flex-1 min-h-0 overflow-y-auto print-reset">
+            <main className="p-lg lg:p-xl max-w-7xl w-full mx-auto flex flex-col gap-xl print-reset">
               {children}
             </main>
           </div>

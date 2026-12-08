@@ -347,7 +347,7 @@ export function UploadPage() {
               </Link>
               <Link to="/analysis">
                 <Button variant="primary" icon="auto_awesome">
-                  Start AI Analysis
+                  Open AI Workspace
                 </Button>
               </Link>
             </div>

@@ -15,7 +15,9 @@ from app.routers.analysis import (
     delete_conversation,
     list_conversation_analyses,
     list_dataset_conversations,
+    rename_conversation,
 )
+from app.schemas.analysis import RenameConversationRequest
 
 
 def _setup_temp_db(tmp_path: Path, monkeypatch) -> Path:
@@ -162,6 +164,16 @@ def test_legacy_backfill_and_isolated_conversation_deletion(tmp_path: Path, monk
     convs_resp2 = list_dataset_conversations(dataset_id)
     assert convs_resp2.total == 2
     assert [c.id for c in convs_resp2.conversations] == [conv2_id, conv1.id]
+
+    # Rename conv1 and verify persistence
+    renamed = rename_conversation(conv1.id, RenameConversationRequest(title="  Total Revenue Summary  "))
+    assert renamed.title == "Total Revenue Summary"
+    assert list_dataset_conversations(dataset_id).conversations[1].title == "Total Revenue Summary"
+
+    # Reject whitespace-only rename
+    with pytest.raises(HTTPException) as blank_exc:
+        rename_conversation(conv1.id, RenameConversationRequest(title="   "))
+    assert blank_exc.value.status_code == 400
 
     # Delete only conv2; verify conv1 and its analysis remain untouched
     del_resp = delete_conversation(conv2_id)

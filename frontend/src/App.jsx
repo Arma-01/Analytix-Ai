@@ -3,7 +3,10 @@ import { AppProvider } from './context/AppContext';
 import { AnalysisPage } from './pages/AnalysisPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DatasetsPage } from './pages/DatasetsPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
+import { HistoryPage } from './pages/HistoryPage';
+import { ReportsPage } from './pages/ReportsPage';
+import { ResultsPage } from './pages/ResultsPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { UploadPage } from './pages/UploadPage';
 
 export function App() {
@@ -17,50 +20,13 @@ export function App() {
           <Route path="/upload" element={<UploadPage />} />
           <Route path="/analysis" element={<AnalysisPage />} />
           <Route path="/analysis/:datasetId" element={<AnalysisPage />} />
-          <Route
-            path="/results"
-            element={
-              <PlaceholderPage
-                title="Visualization & Results"
-                subtitle="Independent validation status, interactive Plotly charts, and grounded insights."
-                phase="Phases 5–6"
-                description="Validation verification checks and interactive Plotly visualizations will be implemented in Phases 5 and 6."
-              />
-            }
-          />
-          <Route
-            path="/reports"
-            element={
-              <PlaceholderPage
-                title="Analytical Reports"
-                subtitle="Generate and download structured analytical reports."
-                phase="Phase 7"
-                description="Report generation and export will be implemented in Phase 7."
-              />
-            }
-          />
-          <Route
-            path="/history"
-            element={
-              <PlaceholderPage
-                title="Analysis History"
-                subtitle="Review previous queries, plans, and validation records."
-                phase="Phase 7"
-                description="Persistent analysis history and quick re-opening of past results will be implemented in Phase 7."
-              />
-            }
-          />
-          <Route
-            path="/settings"
-            element={
-              <PlaceholderPage
-                title="Settings"
-                subtitle="Platform configuration and environment status."
-                phase="Phase 7"
-                description="Application preferences and server configuration diagnostics will be finalized in Phase 7."
-              />
-            }
-          />
+          <Route path="/results" element={<ResultsPage />} />
+          <Route path="/results/:analysisId" element={<ResultsPage />} />
+          <Route path="/reports" element={<ReportsPage />} />
+          <Route path="/reports/:reportId" element={<ReportsPage />} />
+          <Route path="/reports/analysis/:analysisId" element={<ReportsPage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

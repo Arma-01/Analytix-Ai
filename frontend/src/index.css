@@ -23,3 +23,27 @@
   direction: ltr;
   vertical-align: middle;
 }
+
+@media print {
+  html,
+  body,
+  #root {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background-color: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .no-print,
+  aside,
+  header {
+    display: none !important;
+  }
+
+  .print-reset {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+}

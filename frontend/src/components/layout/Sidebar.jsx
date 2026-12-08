@@ -5,7 +5,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
   { to: '/datasets', label: 'Datasets', icon: 'database' },
   { to: '/upload', label: 'Upload CSV', icon: 'upload_file' },
-  { to: '/analysis', label: 'AI Analysis', icon: 'auto_awesome' },
+  { to: '/analysis', label: 'AI Workspace', icon: 'auto_awesome' },
   { to: '/results', label: 'Visualizations', icon: 'bar_chart' },
   { to: '/reports', label: 'Reports', icon: 'description' },
   { to: '/history', label: 'History', icon: 'history' },
@@ -47,7 +47,7 @@ export function Sidebar({ isOpen, onClose }) {
         aria-label="Sidebar Navigation"
         className={`${
           isOpen ? 'fixed inset-y-0 left-0 flex h-full' : 'hidden'
-        } lg:flex lg:flex-col lg:h-full w-60 shrink-0 bg-surface border-r border-outline-variant z-30 overflow-hidden`}
+        } lg:flex lg:flex-col lg:h-full w-60 shrink-0 bg-surface border-r border-outline-variant z-30 overflow-hidden no-print`}
       >
         <div className="shrink-0 px-lg py-md border-b border-outline-variant flex items-center justify-between">
           <BrandLogo />
@@ -90,7 +90,7 @@ export function Sidebar({ isOpen, onClose }) {
           <div className="min-w-0">
             <p className="font-title text-title-md text-on-surface truncate">Analytix Core</p>
             <p className="font-mono text-mono-sm text-on-surface-muted truncate">
-              {backendStatus?.phase || 'Phase 2 • Local'}
+              {backendStatus?.phase || 'Phase 7 • Local'}
             </p>
           </div>
           <span className="w-2.5 h-2.5 rounded-full bg-primary shrink-0" title="Foundation Active" />

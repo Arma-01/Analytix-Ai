@@ -20,6 +20,7 @@ class Settings(BaseSettings):
 
     database_path: str = str(BACKEND_ROOT / "data" / "analytix.db")
     upload_dir: str = str(BACKEND_ROOT / "data" / "uploads")
+    reports_dir: str = str(BACKEND_ROOT / "data" / "reports")
     max_upload_mb: int = 25
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
@@ -51,6 +52,12 @@ class Settings(BaseSettings):
     def resolved_upload_dir(self) -> Path:
         """Resolve upload directory relative to backend root if not absolute."""
         path = Path(self.upload_dir)
+        return path if path.is_absolute() else BACKEND_ROOT / path
+
+    @property
+    def resolved_reports_dir(self) -> Path:
+        """Resolve generated reports directory relative to backend root if not absolute."""
+        path = Path(self.reports_dir)
         return path if path.is_absolute() else BACKEND_ROOT / path
 
 

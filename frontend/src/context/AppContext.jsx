@@ -1,7 +1,40 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { deleteDataset as deleteDatasetApi, fetchStatus, listDatasets } from '../api/client';
+import {
+  deleteDataset as deleteDatasetApi,
+  fetchStatus,
+  listDatasets,
+  purgeWorkspaceData as purgeWorkspaceApi,
+} from '../api/client';
 
 const ACTIVE_DATASET_STORAGE_KEY = 'analytix_active_dataset_id';
+const PREFERENCES_STORAGE_KEY = 'analytix_user_preferences';
+const DEFAULT_PREFERENCES = {
+  analystName: 'Analytix AI Analyst',
+  analystRole: 'Data Analyst',
+  showPlanByDefault: false,
+};
+
+function loadSavedPreferences() {
+  try {
+    const raw = localStorage.getItem(PREFERENCES_STORAGE_KEY);
+    if (!raw) return DEFAULT_PREFERENCES;
+    const parsed = JSON.parse(raw);
+    return {
+      analystName:
+        typeof parsed.analystName === 'string' && parsed.analystName.trim()
+          ? parsed.analystName
+          : DEFAULT_PREFERENCES.analystName,
+      analystRole:
+        typeof parsed.analystRole === 'string' && parsed.analystRole.trim()
+          ? parsed.analystRole
+          : DEFAULT_PREFERENCES.analystRole,
+      showPlanByDefault: Boolean(parsed.showPlanByDefault),
+    };
+  } catch {
+    return DEFAULT_PREFERENCES;
+  }
+}
+
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
@@ -12,6 +45,19 @@ export function AppProvider({ children }) {
   const [datasets, setDatasets] = useState([]);
   const [loadingDatasets, setLoadingDatasets] = useState(false);
   const [activeDataset, setActiveDatasetState] = useState(null);
+  const [preferences, setPreferences] = useState(loadSavedPreferences);
+
+  const updatePreferences = useCallback((partial) => {
+    setPreferences((prev) => {
+      const next = { ...prev, ...partial };
+      try {
+        localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   const setActiveDataset = useCallback((dataset) => {
     setActiveDatasetState(dataset || null);
@@ -98,6 +144,15 @@ export function AppProvider({ children }) {
     [refreshDatasets]
   );
 
+  const purgeWorkspace = useCallback(async () => {
+    const result = await purgeWorkspaceApi();
+    setActiveDataset(null);
+    setDatasets([]);
+    const status = await fetchStatus();
+    setBackendStatus(status);
+    return result;
+  }, [setActiveDataset]);
+
   useEffect(() => {
     refreshStatus();
   }, [refreshStatus]);
@@ -115,6 +170,9 @@ export function AppProvider({ children }) {
         activeDataset,
         setActiveDataset,
         removeDataset,
+        preferences,
+        updatePreferences,
+        purgeWorkspace,
       }}
     >
       {children}

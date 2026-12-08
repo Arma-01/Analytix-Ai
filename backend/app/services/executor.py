@@ -13,6 +13,7 @@ import pandas as pd
 from app.schemas.analysis import (
     AggregationSpec,
     AnalysisPlan,
+    BoxPlotStat,
     CorrelationSummary,
     ExecutionResult,
     FilterCondition,
@@ -238,6 +239,42 @@ def _agg_output_name(agg: AggregationSpec) -> str:
     return agg.alias.strip() if agg.alias and agg.alias.strip() else f"{agg.operation}_{agg.column}"
 
 
+def _compute_box_stat(label: str, series: pd.Series) -> Optional[BoxPlotStat]:
+    """Compute finite five-number summary, whisker bounds, and outliers for a numeric series."""
+    numeric = pd.to_numeric(series.dropna(), errors="coerce").dropna()
+    arr = numeric.to_numpy(dtype=float)
+    arr = arr[np.isfinite(arr)]
+    if arr.size == 0:
+        return None
+
+    q1, median, q3 = np.percentile(arr, [25.0, 50.0, 75.0])
+    iqr = float(q3 - q1)
+    fence_low = float(q1 - 1.5 * iqr)
+    fence_high = float(q3 + 1.5 * iqr)
+
+    non_outliers = arr[(arr >= fence_low) & (arr <= fence_high)]
+    whisker_low = float(np.min(non_outliers)) if non_outliers.size > 0 else float(np.min(arr))
+    whisker_high = float(np.max(non_outliers)) if non_outliers.size > 0 else float(np.max(arr))
+    outliers = [
+        to_json_safe(float(v))
+        for v in arr[(arr < fence_low) | (arr > fence_high)][:100]
+    ]
+
+    return BoxPlotStat(
+        label=label,
+        count=int(arr.size),
+        min=to_json_safe(float(np.min(arr))),
+        q1=to_json_safe(float(q1)),
+        median=to_json_safe(float(median)),
+        q3=to_json_safe(float(q3)),
+        max=to_json_safe(float(np.max(arr))),
+        mean=to_json_safe(float(np.mean(arr))),
+        lower_fence=to_json_safe(whisker_low),
+        upper_fence=to_json_safe(whisker_high),
+        outliers=[v for v in outliers if v is not None],
+    )
+
+
 def _correlation_strength(r_val: Optional[float]) -> str:
     """Return an objective magnitude label for a Pearson correlation coefficient."""
     if r_val is None or not math.isfinite(r_val):
@@ -403,6 +440,7 @@ def _execute_distribution(
             )
             for label, op, val in stats
         ]
+        box_stat = _compute_box_stat(target_col, numeric)
         elapsed_ms = round((time.perf_counter() - started_at) * 1000, 2)
         return ExecutionResult(
             executed=True,
@@ -414,7 +452,8 @@ def _execute_distribution(
             metrics=metrics,
             columns=["bin_range", "bin_start", "bin_end", "count", "share_pct"],
             rows=rows,
-            operations_executed=[f"histogram({target_col})", "descriptive_stats"],
+            box_stats=[box_stat] if box_stat is not None else [],
+            operations_executed=[f"histogram({target_col})", "descriptive_stats", "quartiles"],
         )
 
     # Categorical / string / datetime frequency breakdown
@@ -507,6 +546,12 @@ def _execute_grouped(
             out_name = f"{agg.operation}_{out_name}"
         resolved_agg_names.append(out_name)
 
+    compute_grouped_box = (
+        (plan.recommended_chart == "box" or plan.analysis_type == "distribution")
+        and bool(plan.aggregations)
+    )
+    box_by_label: Dict[str, BoxPlotStat] = {}
+
     for key, group_slice in grouped:
         key_tuple = key if isinstance(key, tuple) else (key,)
         row_dict: Dict[str, Any] = {}
@@ -515,6 +560,12 @@ def _execute_grouped(
         for agg, out_name in zip(plan.aggregations, resolved_agg_names):
             row_dict[out_name] = _compute_series_aggregation(group_slice[agg.column], agg.operation)
         records.append(row_dict)
+
+        if compute_grouped_box and len(box_by_label) < 50:
+            group_label = " / ".join(str(row_dict.get(g, "—")) for g in group_cols)
+            stat = _compute_box_stat(group_label, group_slice[plan.aggregations[0].column])
+            if stat is not None:
+                box_by_label[group_label] = stat
 
     result_df = pd.DataFrame(records)
 
@@ -577,6 +628,13 @@ def _execute_grouped(
             )
         )
 
+    ordered_box_stats: List[BoxPlotStat] = []
+    if compute_grouped_box and box_by_label:
+        for row in output_rows[:20]:
+            lbl = " / ".join(str(row.get(g, "—")) for g in group_cols)
+            if lbl in box_by_label:
+                ordered_box_stats.append(box_by_label[lbl])
+
     elapsed_ms = round((time.perf_counter() - started_at) * 1000, 2)
     ops_exec = [
         *(["time_bucket(" + plan.time_column + ", " + (plan.time_granularity or "month") + ")"] if plan.time_column else []),
@@ -594,6 +652,7 @@ def _execute_grouped(
         metrics=metrics,
         columns=output_columns,
         rows=output_rows,
+        box_stats=ordered_box_stats,
         operations_executed=ops_exec,
     )
 

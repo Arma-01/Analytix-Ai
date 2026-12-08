@@ -31,7 +31,7 @@ const WORKFLOW_PIPELINE = [
     step: '04',
     title: 'Visualization Presents',
     description: 'Plotly renders interactive charts with insights grounded in verified data.',
-    status: 'Phase 6',
+    status: 'Phase 6 Ready',
     to: '/results',
   },
 ];
@@ -80,6 +80,11 @@ export function DashboardPage() {
           <Button variant="secondary" icon="refresh" onClick={refreshStatus} disabled={loadingStatus}>
             Refresh Status
           </Button>
+          <Link to="/reports">
+            <Button variant="secondary" icon="description">
+              Reports
+            </Button>
+          </Link>
           <Link to="/upload">
             <Button variant="primary" icon="upload_file">
               Upload Dataset

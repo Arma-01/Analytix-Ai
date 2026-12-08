@@ -16,12 +16,14 @@ from app.schemas.analysis import (
     AnalysisPlan,
     AnalysisPlanResponse,
     ChartPayload,
+    ChartType,
     ConversationSummary,
     DatasetAnalysesResponse,
     DatasetConversationsResponse,
     DatasetQueryRequest,
     DeleteConversationResponse,
     ExecutionResult,
+    RenameConversationRequest,
     ResultValidationReport,
     SuggestedQuestionsResponse,
 )
@@ -73,15 +75,24 @@ def _row_to_analysis_response(row: Dict[str, Any]) -> AnalysisPlanResponse:
         try:
             plan_obj = AnalysisPlan.model_validate(envelope["plan"])
             res_obj = ExecutionResult.model_validate(result_payload)
-            if chart_payload is None:
-                built_chart = build_chart_payload(plan_obj, res_obj)
+            val_obj = (
+                ResultValidationReport.model_validate(validation_payload)
+                if validation_payload
+                else None
+            )
+            needs_phase6_upgrade = (
+                chart_payload is None
+                or "available_chart_types" not in chart_payload
+                or (
+                    chart_payload.get("chart_type") not in ("kpi", "table")
+                    and chart_payload.get("plotly") is None
+                    and chart_payload.get("validation_gate") != "failed"
+                )
+            )
+            if needs_phase6_upgrade:
+                built_chart = build_chart_payload(plan_obj, res_obj, validation=val_obj)
                 chart_payload = built_chart.model_dump() if built_chart else None
             if not explanation_text:
-                val_obj = (
-                    ResultValidationReport.model_validate(validation_payload)
-                    if validation_payload
-                    else None
-                )
                 explanation_text = build_result_explanation(
                     row["question"], plan_obj, res_obj, val_obj
                 )
@@ -314,7 +325,11 @@ async def query_dataset(dataset_id: str, payload: DatasetQueryRequest) -> Analys
                 execution_result,
                 validation_report,
             )
-            chart_payload = build_chart_payload(plan, execution_result)
+            chart_payload = build_chart_payload(
+                plan,
+                execution_result,
+                validation=validation_report,
+            )
             plan_status = "executed"
             db_validation_status = validation_report.validation_status
         except PlanExecutionError as exc:
@@ -481,7 +496,11 @@ def execute_saved_analysis(analysis_id: str) -> AnalysisPlanResponse:
     explanation_text = build_result_explanation(
         row_dict["question"], plan, execution_result, validation_report
     )
-    chart_payload = build_chart_payload(plan, execution_result)
+    chart_payload = build_chart_payload(
+        plan,
+        execution_result,
+        validation=validation_report,
+    )
     chart_json_str = json.dumps(chart_payload.model_dump()) if chart_payload is not None else None
 
     with get_db() as conn:
@@ -623,16 +642,100 @@ def validate_saved_analysis(analysis_id: str) -> AnalysisPlanResponse:
         csv_path=Path(row_dict["stored_path"]),
     )
     validation_json_str = json.dumps(report.model_dump())
+    explanation_text = build_result_explanation(
+        row_dict["question"], plan, execution_result, report
+    )
+    chart_payload = build_chart_payload(plan, execution_result, validation=report)
+    chart_json_str = json.dumps(chart_payload.model_dump()) if chart_payload is not None else None
 
     with get_db() as conn:
         conn.execute(
-            "UPDATE analyses SET validation_status = ?, validation_json = ? WHERE id = ?",
-            (report.validation_status, validation_json_str, analysis_id),
+            """
+            UPDATE analyses
+            SET validation_status = ?, validation_json = ?, chart_json = ?, insight_text = ?
+            WHERE id = ?
+            """,
+            (
+                report.validation_status,
+                validation_json_str,
+                chart_json_str,
+                explanation_text,
+                analysis_id,
+            ),
         )
 
     row_dict["validation_status"] = report.validation_status
     row_dict["validation_json"] = validation_json_str
+    row_dict["chart_json"] = chart_json_str
+    row_dict["insight_text"] = explanation_text
     return _row_to_analysis_response(row_dict)
+
+
+@router.get(
+    "/api/analysis/{analysis_id}/visualization",
+    response_model=ChartPayload,
+)
+@router.get(
+    "/analysis/{analysis_id}/visualization",
+    response_model=ChartPayload,
+    include_in_schema=False,
+)
+def get_analysis_visualization(
+    analysis_id: str,
+    chart_type: Optional[ChartType] = None,
+) -> ChartPayload:
+    """Return a validation-gated Plotly ChartPayload for an executed analysis."""
+    with get_db() as conn:
+        row = conn.execute(
+            """
+            SELECT a.id, a.plan_json, a.result_json, a.validation_json, a.chart_json
+            FROM analyses a
+            WHERE a.id = ?
+            """,
+            (analysis_id,),
+        ).fetchone()
+
+    if row is None or not row["plan_json"]:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Analysis '{analysis_id}' was not found.",
+        )
+
+    if not row["result_json"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Analysis has not been executed yet; execute it before requesting visualization.",
+        )
+
+    envelope = json.loads(row["plan_json"])
+    plan = AnalysisPlan.model_validate(envelope["plan"])
+    execution_result = ExecutionResult.model_validate(json.loads(row["result_json"]))
+    validation_report = (
+        ResultValidationReport.model_validate(json.loads(row["validation_json"]))
+        if row["validation_json"]
+        else None
+    )
+
+    payload = build_chart_payload(
+        plan=plan,
+        result=execution_result,
+        validation=validation_report,
+        chart_type_override=chart_type,
+    )
+    if payload is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No visualizable chart payload is available for this analysis result.",
+        )
+
+    if chart_type is None:
+        with get_db() as conn:
+            conn.execute(
+                "UPDATE analyses SET chart_json = ? WHERE id = ?",
+                (json.dumps(payload.model_dump()), analysis_id),
+            )
+
+    return payload
 
 
 @router.get(
@@ -804,6 +907,66 @@ def list_conversation_analyses(conversation_id: str) -> DatasetAnalysesResponse:
         dataset_id=conv["dataset_id"],
         analyses=items,
         total=len(items),
+    )
+
+
+@router.patch(
+    "/api/conversation/{conversation_id}",
+    response_model=ConversationSummary,
+    status_code=status.HTTP_200_OK,
+)
+@router.patch(
+    "/conversation/{conversation_id}",
+    response_model=ConversationSummary,
+    status_code=status.HTTP_200_OK,
+    include_in_schema=False,
+)
+def rename_conversation(
+    conversation_id: str,
+    payload: RenameConversationRequest,
+) -> ConversationSummary:
+    """Rename a persisted chat conversation title in SQLite."""
+    cleaned_title = " ".join(payload.title.split())
+    if not cleaned_title:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Conversation title cannot be empty.",
+        )
+
+    with get_db() as conn:
+        existing = conn.execute(
+            "SELECT id FROM conversations WHERE id = ?",
+            (conversation_id,),
+        ).fetchone()
+        if existing is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Conversation '{conversation_id}' was not found.",
+            )
+
+        conn.execute(
+            "UPDATE conversations SET title = ? WHERE id = ?",
+            (cleaned_title, conversation_id),
+        )
+        row = conn.execute(
+            """
+            SELECT c.id, c.dataset_id, c.title, c.created_at, c.updated_at,
+                   COUNT(a.id) AS message_count
+            FROM conversations c
+            LEFT JOIN analyses a ON a.conversation_id = c.id
+            WHERE c.id = ?
+            GROUP BY c.id
+            """,
+            (conversation_id,),
+        ).fetchone()
+
+    return ConversationSummary(
+        id=row["id"],
+        dataset_id=row["dataset_id"],
+        title=row["title"],
+        message_count=int(row["message_count"] or 0),
+        created_at=row["created_at"],
+        updated_at=row["updated_at"],
     )
 
 

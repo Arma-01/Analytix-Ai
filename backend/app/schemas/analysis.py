@@ -190,6 +190,31 @@ class CorrelationSummary(BaseModel):
     strength_label: str
 
 
+class BoxPlotStat(BaseModel):
+    """Five-number summary and fence outliers computed for box plot visualizations."""
+
+    label: str
+    count: int
+    min: float
+    q1: float
+    median: float
+    q3: float
+    max: float
+    mean: Optional[float] = None
+    lower_fence: float
+    upper_fence: float
+    outliers: List[float] = Field(default_factory=list)
+
+
+class InsightItem(BaseModel):
+    """Single analytical insight strictly grounded in computed and validated results."""
+
+    category: str
+    title: str
+    detail: str
+    tone: Literal["primary", "secondary", "success", "warning", "error"] = "primary"
+
+
 class ExecutionResult(BaseModel):
     """Structured Pandas/NumPy computation output for an approved AnalysisPlan."""
 
@@ -213,11 +238,12 @@ class ExecutionResult(BaseModel):
     columns: List[str] = Field(default_factory=list)
     rows: List[Dict[str, Any]] = Field(default_factory=list)
     correlation: Optional[CorrelationSummary] = None
+    box_stats: List[BoxPlotStat] = Field(default_factory=list)
     operations_executed: List[str] = Field(default_factory=list)
 
 
 class ChartPayload(BaseModel):
-    """Structured chart specification derived strictly from computed ExecutionResult data."""
+    """Structured Plotly chart specification and insights derived from validated results."""
 
     chart_type: ChartType
     title: str
@@ -226,6 +252,10 @@ class ChartPayload(BaseModel):
     x_label: Optional[str] = None
     y_label: Optional[str] = None
     series: List[Dict[str, Any]] = Field(default_factory=list)
+    available_chart_types: List[ChartType] = Field(default_factory=list)
+    plotly: Optional[Dict[str, Any]] = None
+    insights: List[InsightItem] = Field(default_factory=list)
+    validation_gate: Literal["passed", "needs_review", "failed", "pending"] = "pending"
 
 
 class ValidationCheckDetail(BaseModel):
@@ -300,6 +330,12 @@ class DatasetConversationsResponse(BaseModel):
     dataset_id: str
     conversations: List[ConversationSummary]
     total: int
+
+
+class RenameConversationRequest(BaseModel):
+    """Request payload for renaming a chat conversation."""
+
+    title: str = Field(..., min_length=1, max_length=120)
 
 
 class DeleteConversationResponse(BaseModel):

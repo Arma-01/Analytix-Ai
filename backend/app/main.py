@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.database import get_database_summary, init_db
-from app.routers import analysis, profiling, upload
+from app.routers import analysis, history, profiling, report, upload
 
 
 @asynccontextmanager
@@ -50,6 +50,8 @@ def create_app() -> FastAPI:
     application.include_router(upload.router)
     application.include_router(profiling.router)
     application.include_router(analysis.router)
+    application.include_router(report.router)
+    application.include_router(history.router)
 
     @application.get("/health", tags=["System"])
     def health_check() -> Dict[str, Any]:
@@ -62,7 +64,7 @@ def create_app() -> FastAPI:
             "database": "connected" if db_summary["connected"] else "disconnected",
             "counts": db_summary["counts"],
             "gemini_configured": settings.gemini_configured,
-            "phase": "Phase 5 - Result Validation",
+            "phase": "Phase 7 - Reports & Testing",
         }
 
     @application.get("/api/status", tags=["System"])
@@ -72,7 +74,7 @@ def create_app() -> FastAPI:
         return {
             "status": "ok",
             "app_name": settings.app_name,
-            "phase": "Phase 5 - Result Validation",
+            "phase": "Phase 7 - Reports & Testing",
             "database": "connected" if db_summary["connected"] else "disconnected",
             "counts": db_summary["counts"],
             "gemini_configured": settings.gemini_configured,
@@ -82,8 +84,8 @@ def create_app() -> FastAPI:
                 "ai_planner": "ready" if settings.gemini_configured else "needs_api_key",
                 "analysis_engine": "ready",
                 "validation": "ready",
-                "visualization": "pending_phase_6",
-                "reports_and_history": "pending_phase_7",
+                "visualization": "ready",
+                "reports_and_history": "ready",
             },
         }
 
